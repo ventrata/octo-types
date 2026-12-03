@@ -9,6 +9,7 @@ tags:
   - name: Bookings
   - name: Capabilities
   - name: Orders
+  - name: Comments
   - name: Mappings
   - name: Webhooks
   - name: Gifts
@@ -807,6 +808,8 @@ paths:
                       localDateTimeEnd: "2022-05-23T00:00:00+01:00"
                       emailReceipt: false
                       orderNotes: null
+                      publicNote: null
+                      privateNote: null
                       label: null
                       metadata: {}
                       updatable: true
@@ -1205,6 +1208,8 @@ paths:
                     localDateTimeEnd: "2022-05-23T00:00:00+01:00"
                     emailReceipt: false
                     orderNotes: null
+                    publicNote: null
+                    privateNote: null
                     label: null
                     metadata: {}
                     updatable: true
@@ -1610,6 +1615,97 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CheckinLookupBody"
+  /comments:
+    post:
+      operationId: Comments_CreateComment
+      summary: Create Comment
+      description: |-
+        Writes a staff comment on an order or on one of its bookings. Exactly one of `orderId` and `bookingId` is
+        required; both or neither fails with `BAD_REQUEST`. The order or booking can be in any status, and the request
+        needs no capability. Returns the new `COMMENT` entry, which the order's activity then lists as its newest. Its
+        `actor` is null, as the API doesn't identify the staff member yet.
+      parameters:
+        - $ref: "#/components/parameters/Octo.RequestHeaders.octoCapabilities"
+        - $ref: "#/components/parameters/Octo.RequestHeadersContent"
+      responses:
+        "200":
+          description: The request has succeeded.
+          headers:
+            Octo-Capabilities:
+              required: true
+              description: A list of the Capabilities (their IDs) initialized with your request.
+              schema:
+                type: string
+            Content-Language:
+              required: false
+              description: "This response header indicates the language of the content being returned in the response. The OCTO specification allows only one language to be returned per response. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  To obtain content in multiple languages, separate requests must be made for each desired language. This header is defined in the HTTP/1.1 specification (RFC 7231). For more information, see MDN Web Docs: Content-Language - HTTP | MDN. This response header is required when using Content capability."
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+            Available-Languages:
+              required: false
+              description: This response header is used to inform of the languages in which content is available, helping understand the language options without needing additional requests. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  Although not a standard HTTP header, it is commonly used in APIs to list available languages, such as en-US, fr-CA, es-ES, indicating that content can be requested in U.S. English, Canadian French, or Spanish. This response header is required when using Content capability.
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityEntry"
+              examples:
+                Comment on a booking:
+                  summary: Comment on a booking
+                  description: Comment on a booking
+                  value:
+                    id: 2d4f6a8c-0e1b-4c3d-8e5f-7a9b1c3d5e7f
+                    utcCreatedAt: "2026-09-30T08:15:00Z"
+                    kind: COMMENT
+                    summary: Comment
+                    about:
+                      type: BOOKING
+                      id: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+                      supplierReference: K7M2Q9XA
+                    actor: null
+                    channel:
+                      id: 5b7d9f1a-3c5e-4a7b-9d1f-2e4a6c8e0b2d
+                      name: Hub
+                      tags: []
+                    via: null
+                    source: OCTO
+                    reason: null
+                    comment:
+                      id: 2d4f6a8c-0e1b-4c3d-8e5f-7a9b1c3d5e7f
+                      type: USER
+                      action: user_comment
+                      body: Guest asked for a window seat.
+                      updates: []
+                      fields: []
+                      orderTotalChange: null
+                      note: null
+                      message: null
+                      attachments: []
+                      edits: []
+                      utcEditedAt: null
+                      editedBy: null
+                    money: null
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCommentBody"
   /customers:
     get:
       operationId: Customers_list
@@ -2755,6 +2851,44 @@ paths:
                   description: Order activity
                   value:
                     activity:
+                      - id: b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d0e
+                        utcCreatedAt: "2026-09-30T11:20:00Z"
+                        kind: APPROVAL
+                        summary: Refund requested
+                        about:
+                          type: BOOKING
+                          id: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+                          supplierReference: K7M2Q9XA
+                        actor:
+                          type: USER
+                          id: 3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f
+                          name: Leo Brennan
+                        channel:
+                          id: 9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b
+                          name: Backoffice
+                          tags: []
+                        via: PHONE
+                        source: DASHBOARD
+                        reason: Guest fell ill
+                        comment: null
+                        money: null
+                        approval:
+                          id: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f
+                          action: REFUND
+                          step: REQUESTED
+                          amount:
+                            amount: 1800
+                            currency: EUR
+                            currencyPrecision: 2
+                          refundTo:
+                            method: CARD
+                            card:
+                              brand: Visa
+                              last4: "8834"
+                          unitItemIds: null
+                          note: null
+                          decisionReason: null
+                          decidedVia: null
                       - id: 6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8
                         utcCreatedAt: "2026-09-29T09:41:00Z"
                         kind: CHANGED
@@ -2799,6 +2933,7 @@ paths:
                           utcEditedAt: null
                           editedBy: null
                         money: null
+                        approval: null
                       - id: 8a2e4f60-1b3c-4d5e-9f70-a1b2c3d4e5f6
                         utcCreatedAt: "2026-09-28T14:12:00Z"
                         kind: MONEY
@@ -2831,6 +2966,7 @@ paths:
                           to: null
                           transactionId: 5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f
                           error: null
+                        approval: null
       tags:
         - Orders
   /products/:
@@ -4283,6 +4419,106 @@ components:
           type: integer
           example: 2
       description: An amount in a currency's minor units.
+    ActivityApproval:
+      type: object
+      required:
+        - id
+        - action
+        - step
+        - amount
+        - refundTo
+        - unitItemIds
+        - note
+        - decisionReason
+        - decidedVia
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The approval request's ID. Every step of one request shares it.
+        action:
+          allOf:
+            - $ref: "#/components/schemas/ActivityApprovalAction"
+          example: REFUND
+        step:
+          allOf:
+            - $ref: "#/components/schemas/ActivityApprovalStep"
+          example: REQUESTED
+        amount:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ActivityAmount"
+          nullable: true
+          description: The amount to refund, for `REFUND`; otherwise null.
+        refundTo:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ActivityApprovalRefundTo"
+          nullable: true
+          description: Where the refund goes, for `REFUND`; otherwise null.
+        unitItemIds:
+          type: array
+          items:
+            type: string
+          nullable: true
+          description: The `uuid`s of the unit items to cancel, for a `CANCEL` of only some of them; otherwise null.
+        note:
+          type: string
+          nullable: true
+          description: The requester's note for the approver, or null.
+          example: Customer called, tour was cancelled due to weather.
+        decisionReason:
+          type: string
+          nullable: true
+          description: Why the request was rejected, for `REJECTED`; otherwise null.
+          example: Outside the refund window.
+        decidedVia:
+          allOf:
+            - $ref: "#/components/schemas/ActivityApprovalDecidedVia"
+          nullable: true
+          description: How an `APPROVED` or `REJECTED` request was decided, or null when that isn't recorded or for other steps.
+          example: REVIEW
+      description: A step of a request for a refund or a cancellation that needs an approver.
+    ActivityApprovalAction:
+      type: string
+      enum:
+        - REFUND
+        - CANCEL
+      description: What an approval request asks for.
+    ActivityApprovalDecidedVia:
+      type: string
+      enum:
+        - REVIEW
+        - PIN
+      description: |-
+        How an approver decided a request: `REVIEW` from their own account, `PIN` with a supervisor PIN on the requester's
+        device.
+    ActivityApprovalRefundTo:
+      type: object
+      required:
+        - method
+        - card
+      properties:
+        method:
+          allOf:
+            - $ref: "#/components/schemas/ActivityMoneyMethod"
+          example: CARD
+        card:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ActivityMoneyCard"
+          nullable: true
+          description: The card, for the `CARD` method; otherwise null.
+      description: Where a refund goes.
+    ActivityApprovalStep:
+      type: string
+      enum:
+        - REQUESTED
+        - APPROVED
+        - REJECTED
+        - WITHDRAWN
+        - EXPIRED
+      description: The step of an approval request that an `APPROVAL` entry records.
     ActivityComment:
       type: object
       required:
@@ -4376,6 +4612,7 @@ components:
         - reason
         - comment
         - money
+        - approval
       properties:
         id:
           type: string
@@ -4399,7 +4636,11 @@ components:
           nullable: true
           description: The booking or gift card the entry is about. Null when it is about the order itself.
         actor:
-          $ref: "#/components/schemas/ActivityActor"
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ActivityActor"
+          nullable: true
+          description: Who or what made the entry, or null when it isn't known, as for a comment posted through `POST /comments`.
         channel:
           type: object
           allOf:
@@ -4434,11 +4675,19 @@ components:
           description: |-
             Set for a `MONEY` entry; otherwise null. A money event the order's log also records appears once, as a `MONEY`
             entry.
+        approval:
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ActivityApproval"
+          nullable: true
+          description: |-
+            Set for an `APPROVAL` entry; otherwise null. An approved refund also has its own `MONEY` entry, from when the
+            refund ran.
       description: |-
         One line of what happened to an order and its bookings and gift cards.
 
         Exactly one source block is set: `comment` for an entry from the order's log and comment thread, `money` for a
-        `MONEY` entry. Blocks for other sources, such as approvals, join beside them.
+        `MONEY` entry, `approval` for an `APPROVAL` entry. Blocks for other sources join beside them.
     ActivityKind:
       type: string
       enum:
@@ -4449,10 +4698,9 @@ components:
         - MESSAGE
         - COMMENT
         - MONEY
+        - APPROVAL
         - SYSTEM
-      description: |-
-        What an activity entry tells. More kinds join as more sources do, such as approvals; treat an unknown kind as a
-        system line.
+      description: What an activity entry tells. More kinds join as more sources do; treat an unknown kind as a system line.
     ActivityMoney:
       type: object
       required:
@@ -6664,6 +6912,8 @@ components:
         - availabilityId
         - availability
         - notes
+        - publicNote
+        - privateNote
         - deliveryMethods
         - voucher
         - unitItems
@@ -7007,6 +7257,18 @@ components:
           nullable: true
           description: Customer-facing public notes for the booking.
           example: Optional notes for the booking
+        publicNote:
+          type: string
+          nullable: true
+          description: The booking's public note, or null. Each change is logged in the order's activity as a `NOTE` entry.
+          example: Guest uses a wheelchair, the pickup needs the lift.
+        privateNote:
+          type: string
+          nullable: true
+          description: |-
+            The booking's private note, for the supplier's staff only, or null. Each change is logged in the order's activity
+            as a `NOTE` entry.
+          example: null
         deliveryMethods:
           type: array
           items:
@@ -8031,6 +8293,8 @@ components:
         localDateTimeEnd: "2022-05-23T00:00:00+01:00"
         emailReceipt: false
         orderNotes: null
+        publicNote: null
+        privateNote: null
         label: null
         metadata: {}
         updatable: true
@@ -9736,6 +10000,8 @@ components:
           localDateTimeEnd: "2022-05-23T00:00:00+01:00"
           emailReceipt: false
           orderNotes: null
+          publicNote: null
+          privateNote: null
           label: null
           metadata: {}
           updatable: true
@@ -9787,6 +10053,18 @@ components:
           type: string
           description: Optional notes for the booking.
           example: Optional notes
+        publicNote:
+          type: string
+          nullable: true
+          description: |-
+            Replaces the booking's public note. The text is trimmed; an empty string or null deletes the note. Left out, the
+            note doesn't change. Writing the note's current text changes nothing.
+          example: Guest uses a wheelchair, the pickup needs the lift.
+        privateNote:
+          type: string
+          nullable: true
+          description: Replaces the booking's private note, as `publicNote` does the public one.
+          example: null
         emailReceipt:
           type: boolean
           description: Whether you want OCTO Cloud to email the guest a copy of their receipt and tickets. (defaults to false).
@@ -11312,6 +11590,40 @@ components:
         - allowMarketing
         - postalCode
       example: emailAddress
+    CreateCommentBody:
+      type: object
+      required:
+        - body
+      properties:
+        body:
+          type: string
+          description: The comment's text. It is trimmed; a blank one fails with `BAD_REQUEST`.
+          example: Guest asked for a window seat.
+        orderId:
+          type: string
+          format: uuid
+          description: |-
+            The order to comment on, by its ID. A malformed ID fails with `INVALID_UUID`, an unknown one with
+            `INVALID_ORDER_ID`.
+        bookingId:
+          type: string
+          format: uuid
+          description: |-
+            The booking to comment on, by its UUID. A malformed UUID fails with `INVALID_UUID`, an unknown one with
+            `INVALID_BOOKING_UUID`.
+      description: |-
+        A staff comment on an order or on one of its bookings. Exactly one of `orderId` and `bookingId` is required: both or
+        neither fails with `BAD_REQUEST`.
+      example:
+        body: Guest asked for a window seat.
+        bookingId: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+    CreateCommentRequest:
+      type: object
+      required:
+        - body
+      properties:
+        body:
+          $ref: "#/components/schemas/CreateCommentBody"
     CreateGiftBody:
       type: object
       required:
@@ -15353,6 +15665,21 @@ components:
     ListOrdersQueryParams:
       type: object
       properties:
+        search:
+          type: string
+          description: |-
+            Free text. An order is listed when the text matches, at once, its ID; its reference; its voucher code; its
+            customer's email address, code or mobile number, or the start of their first or last name, or part of their
+            company; or, for four digits, the last four digits of a card that paid for it.
+
+            The ID, email address, code, mobile number and card digits must match exactly. The reference matches whole, in any
+            case, without dashes and with `O` for `0` and `I` or `L` for `1`; the voucher code matches whole, in any case. Either
+            matches in part only with the SQL wildcards `%` and `_` (`%4K2Q%` is any reference containing `4K2Q`). The voucher
+            code, names and company need at least three characters.
+
+            `search` combines with the other query parameters and `filters`: an order is listed only when it meets them too.
+            With `search`, none of the other query parameters is required, and unconfirmed orders are listed too.
+          example: Smith
         contactEmailAddress:
           type: string
         contactLastName:
@@ -15376,7 +15703,20 @@ components:
             condition. With `filters`, none of the other query parameters is required.
 
             A condition is `{ "<field>": { "<operator>": <value> } }`. Strings take the operators `equals`, `not_equals`, `in`,
-            `not_in`, `is_null`, `contains`, `starts_with` and `ends_with`; `in` and `not_in` take a list.
+            `not_in`, `is_null`, `contains`, `starts_with` and `ends_with`; `in` and `not_in` take a list. Booleans take
+            `equals`, `not_equals`, `in`, `not_in` and `is_null`, with `true` or `false`. Numbers take `equals`, `not_equals`,
+            `in`, `not_in`, `is_null`, `greater_than`, `greater_than_or_equal`, `less_than` and `less_than_or_equal`.
+
+            The order's own fields include:
+
+            - `confirmed`: a boolean, `true` once the order is confirmed. Unlike the created, updated and contact query parameters,
+              `filters` also lists unconfirmed orders unless it has this condition.
+            - `balance`, `paid` and `refunded`: numbers, the amount still due, paid and refunded, in the order's currency and in
+              its major unit (`12.5` is 12.50), not in the minor units of `pricing`.
+
+            An order with a balance due:
+
+            `{ "balance": { "greater_than": 0 } }`
 
             A condition on the order's bookings names the `bookings` association and how many of them must match: `any`,
             `none` or `all`. An order with any booking in a status:
@@ -15386,6 +15726,11 @@ components:
             An order with any booking for one of several products, so an order with bookings for two products matches either:
 
             `{ "bookings": { "any": { "product_id": { "in": ["<product id>", "<product id>"] } } } }`
+
+            A booking's `booking_type` is `individual` (a standalone booking), `package` (a package booking) or `option` (a
+            booking inside a package). Another value fails with `BAD_REQUEST`. An order with a package booking:
+
+            `{ "bookings": { "any": { "booking_type": { "equals": "package" } } } }`
 
             ID fields such as `product_id` take UUIDs. An unknown ID matches no orders, and so does `in` with an empty list. A
             value that isn't a UUID fails with `BAD_REQUEST` and "Invalid UUID".
@@ -17327,6 +17672,8 @@ components:
         - cancellable
         - confirmable
         - updatable
+        - publicNote
+        - privateNote
         - bookings
         - visibleContactFields
         - requiredContactFields
@@ -17379,6 +17726,18 @@ components:
         notes:
           type: string
           nullable: true
+        publicNote:
+          type: string
+          nullable: true
+          description: The order's public note, or null. Each change is logged in the order's activity as a `NOTE` entry.
+          example: Group of four, two need step-free access.
+        privateNote:
+          type: string
+          nullable: true
+          description: |-
+            The order's private note, for the supplier's staff only, or null. Each change is logged in the order's activity
+            as a `NOTE` entry.
+          example: null
         bookings:
           type: array
           items:
@@ -17794,6 +18153,21 @@ components:
     OrdersSummaryQueryParams:
       type: object
       properties:
+        search:
+          type: string
+          description: |-
+            Free text. An order is listed when the text matches, at once, its ID; its reference; its voucher code; its
+            customer's email address, code or mobile number, or the start of their first or last name, or part of their
+            company; or, for four digits, the last four digits of a card that paid for it.
+
+            The ID, email address, code, mobile number and card digits must match exactly. The reference matches whole, in any
+            case, without dashes and with `O` for `0` and `I` or `L` for `1`; the voucher code matches whole, in any case. Either
+            matches in part only with the SQL wildcards `%` and `_` (`%4K2Q%` is any reference containing `4K2Q`). The voucher
+            code, names and company need at least three characters.
+
+            `search` combines with the other query parameters and `filters`: an order is listed only when it meets them too.
+            With `search`, none of the other query parameters is required, and unconfirmed orders are listed too.
+          example: Smith
         contactEmailAddress:
           type: string
         contactLastName:
@@ -17817,7 +18191,20 @@ components:
             condition. With `filters`, none of the other query parameters is required.
 
             A condition is `{ "<field>": { "<operator>": <value> } }`. Strings take the operators `equals`, `not_equals`, `in`,
-            `not_in`, `is_null`, `contains`, `starts_with` and `ends_with`; `in` and `not_in` take a list.
+            `not_in`, `is_null`, `contains`, `starts_with` and `ends_with`; `in` and `not_in` take a list. Booleans take
+            `equals`, `not_equals`, `in`, `not_in` and `is_null`, with `true` or `false`. Numbers take `equals`, `not_equals`,
+            `in`, `not_in`, `is_null`, `greater_than`, `greater_than_or_equal`, `less_than` and `less_than_or_equal`.
+
+            The order's own fields include:
+
+            - `confirmed`: a boolean, `true` once the order is confirmed. Unlike the created, updated and contact query parameters,
+              `filters` also lists unconfirmed orders unless it has this condition.
+            - `balance`, `paid` and `refunded`: numbers, the amount still due, paid and refunded, in the order's currency and in
+              its major unit (`12.5` is 12.50), not in the minor units of `pricing`.
+
+            An order with a balance due:
+
+            `{ "balance": { "greater_than": 0 } }`
 
             A condition on the order's bookings names the `bookings` association and how many of them must match: `any`,
             `none` or `all`. An order with any booking in a status:
@@ -17827,6 +18214,11 @@ components:
             An order with any booking for one of several products, so an order with bookings for two products matches either:
 
             `{ "bookings": { "any": { "product_id": { "in": ["<product id>", "<product id>"] } } } }`
+
+            A booking's `booking_type` is `individual` (a standalone booking), `package` (a package booking) or `option` (a
+            booking inside a package). Another value fails with `BAD_REQUEST`. An order with a package booking:
+
+            `{ "bookings": { "any": { "booking_type": { "equals": "package" } } } }`
 
             ID fields such as `product_id` take UUIDs. An unknown ID matches no orders, and so does `in` with an empty list. A
             value that isn't a UUID fails with `BAD_REQUEST` and "Invalid UUID".
@@ -20686,6 +21078,8 @@ components:
         - freesale
         - availability
         - notes
+        - publicNote
+        - privateNote
         - deliveryMethods
         - voucher
         - unitItems
@@ -21042,6 +21436,18 @@ components:
           nullable: true
           description: Customer-facing public notes for the booking.
           example: Optional notes for the booking
+        publicNote:
+          type: string
+          nullable: true
+          description: The booking's public note, or null. Each change is logged in the order's activity as a `NOTE` entry.
+          example: Guest uses a wheelchair, the pickup needs the lift.
+        privateNote:
+          type: string
+          nullable: true
+          description: |-
+            The booking's private note, for the supplier's staff only, or null. Each change is logged in the order's activity
+            as a `NOTE` entry.
+          example: null
         deliveryMethods:
           type: array
           items:
@@ -24035,6 +24441,18 @@ components:
         notes:
           type: string
           nullable: true
+        publicNote:
+          type: string
+          nullable: true
+          description: |-
+            Replaces the order's public note. The text is trimmed; an empty string or null deletes the note. Left out, the
+            note doesn't change. Writing the note's current text changes nothing.
+          example: Group of four, two need step-free access.
+        privateNote:
+          type: string
+          nullable: true
+          description: Replaces the order's private note, as `publicNote` does the public one.
+          example: null
         currency:
           type: string
           description: Optional ISO 4217 currency code for the order.
