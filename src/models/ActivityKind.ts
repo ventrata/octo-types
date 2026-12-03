@@ -3,8 +3,7 @@
 /* tslint:disable */
 /* eslint-disable */
 /**
- * What an activity entry tells. More kinds join as more sources do, such as approvals; treat an unknown kind as a
- * system line.
+ * What an activity entry tells. More kinds join as more sources do; treat an unknown kind as a system line.
  */
 export enum ActivityKind {
 	CREATED = 'CREATED',
@@ -14,5 +13,6 @@ export enum ActivityKind {
 	MESSAGE = 'MESSAGE',
 	COMMENT = 'COMMENT',
 	MONEY = 'MONEY',
+	APPROVAL = 'APPROVAL',
 	SYSTEM = 'SYSTEM',
 }

@@ -42,6 +42,8 @@ export const orderSchema = z.object({
 	contact: customerContactSchema.optional(),
 	emailReceipt: z.boolean().optional(),
 	notes: z.string().optional().nullable(),
+	publicNote: z.string().nullable(),
+	privateNote: z.string().nullable(),
 	bookings: z.array(bookingSchema),
 	visibleContactFields: z.array(contactFieldSchema),
 	requiredContactFields: z.array(contactFieldSchema),

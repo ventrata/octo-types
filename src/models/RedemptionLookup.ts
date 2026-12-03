@@ -145,6 +145,15 @@ export type RedemptionLookup = {
 	 */
 	notes: string | null;
 	/**
+	 * The booking's public note, or null. Each change is logged in the order's activity as a `NOTE` entry.
+	 */
+	publicNote: string | null;
+	/**
+	 * The booking's private note, for the supplier's staff only, or null. Each change is logged in the order's activity
+	 * as a `NOTE` entry.
+	 */
+	privateNote: string | null;
+	/**
 	 * Specifies all supported methods of how tickets or vouchers for this booking are delivered.
 	 * TICKET: Delivered individually per unit in the booking, where each person or unit receives a separate ticket. These will be provided in the ticket object.
 	 * VOUCHER: Delivered as a single voucher for the entire booking, consolidating all units under one document. These will be provided in the voucher object.

@@ -43,6 +43,15 @@ export type Order = {
 	contact?: CustomerContact;
 	emailReceipt?: boolean;
 	notes?: string | null;
+	/**
+	 * The order's public note, or null. Each change is logged in the order's activity as a `NOTE` entry.
+	 */
+	publicNote: string | null;
+	/**
+	 * The order's private note, for the supplier's staff only, or null. Each change is logged in the order's activity
+	 * as a `NOTE` entry.
+	 */
+	privateNote: string | null;
 	bookings: Array<Booking>;
 	visibleContactFields: Array<ContactField>;
 	requiredContactFields: Array<ContactField>;

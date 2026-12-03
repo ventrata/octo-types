@@ -21,6 +21,15 @@ export type UpdateOrderBody = {
 	settlementMethod?: SettlementMethod;
 	notes?: string | null;
 	/**
+	 * Replaces the order's public note. The text is trimmed; an empty string or null deletes the note. Left out, the
+	 * note doesn't change. Writing the note's current text changes nothing.
+	 */
+	publicNote?: string | null;
+	/**
+	 * Replaces the order's private note, as `publicNote` does the public one.
+	 */
+	privateNote?: string | null;
+	/**
 	 * Optional ISO 4217 currency code for the order.
 	 */
 	currency?: string;

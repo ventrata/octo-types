@@ -9,5 +9,7 @@ export const updateOrderBodySchema = z.object({
 	quote: z.optional(z.boolean()),
 	settlementMethod: z.optional(settlementMethodSchema),
 	notes: z.nullable(z.optional(z.string())),
+	publicNote: z.nullable(z.optional(z.string())),
+	privateNote: z.nullable(z.optional(z.string())),
 	currency: z.optional(z.string()),
 });
