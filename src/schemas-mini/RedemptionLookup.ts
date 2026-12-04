@@ -67,6 +67,8 @@ export const redemptionLookupSchema = z.object({
 	availability: z.nullable(availabilitySchema),
 	contact: z.optional(customerContactSchema),
 	notes: z.nullable(z.string()),
+	publicNote: z.nullable(z.string()),
+	privateNote: z.nullable(z.string()),
 	deliveryMethods: z.array(deliveryMethodSchema),
 	voucher: z.nullable(ticketSchema),
 	unitItems: z.array(unitItemSchema),

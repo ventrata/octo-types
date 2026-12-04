@@ -11,6 +11,8 @@ export const bookingUpdateBodySchema = z.object({
 	availabilityId: z.optional(z.string()),
 	expirationMinutes: z.optional(z.number()),
 	notes: z.optional(z.string()),
+	publicNote: z.nullable(z.optional(z.string())),
+	privateNote: z.nullable(z.optional(z.string())),
 	emailReceipt: z.optional(z.boolean()),
 	unitItems: z.optional(z.array(unitItemIdentifierSchema)),
 	contact: z.optional(bookingContactSchema),

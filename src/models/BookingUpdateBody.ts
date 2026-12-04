@@ -32,6 +32,15 @@ export type BookingUpdateBody = {
 	 */
 	notes?: string;
 	/**
+	 * Replaces the booking's public note. The text is trimmed; an empty string or null deletes the note. Left out, the
+	 * note doesn't change. Writing the note's current text changes nothing.
+	 */
+	publicNote?: string | null;
+	/**
+	 * Replaces the booking's private note, as `publicNote` does the public one.
+	 */
+	privateNote?: string | null;
+	/**
 	 * Whether you want OCTO Cloud to email the guest a copy of their receipt and tickets. (defaults to false).
 	 */
 	emailReceipt?: boolean;

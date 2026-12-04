@@ -2,6 +2,7 @@
 import * as z from 'zod';
 
 export const listOrdersQueryParamsSchema = z.object({
+	search: z.string().optional(),
 	contactEmailAddress: z.string().optional(),
 	contactLastName: z.string().optional(),
 	contactPhoneNumber: z.string().optional(),

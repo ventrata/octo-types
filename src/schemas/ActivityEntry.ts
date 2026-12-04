@@ -7,6 +7,7 @@ import { channelSchema } from './Channel';
 import { viaSchema } from './Via';
 import { activityCommentSchema } from './ActivityComment';
 import { activityMoneySchema } from './ActivityMoney';
+import { activityApprovalSchema } from './ActivityApproval';
 
 export const activityEntrySchema = z.object({
 	id: z.string(),
@@ -14,11 +15,12 @@ export const activityEntrySchema = z.object({
 	kind: activityKindSchema,
 	summary: z.string(),
 	about: activityAboutSchema.nullable(),
-	actor: activityActorSchema,
+	actor: activityActorSchema.nullable(),
 	channel: channelSchema.nullable(),
 	via: viaSchema.nullable(),
 	source: z.string(),
 	reason: z.string().nullable(),
 	comment: activityCommentSchema.nullable(),
 	money: activityMoneySchema.nullable(),
+	approval: activityApprovalSchema.nullable(),
 });

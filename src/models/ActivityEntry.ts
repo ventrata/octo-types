@@ -4,6 +4,7 @@
 /* eslint-disable */
 import type { ActivityAbout } from './ActivityAbout';
 import type { ActivityActor } from './ActivityActor';
+import type { ActivityApproval } from './ActivityApproval';
 import type { ActivityComment } from './ActivityComment';
 import type { ActivityKind } from './ActivityKind';
 import type { ActivityMoney } from './ActivityMoney';
@@ -13,7 +14,7 @@ import type { Via } from './Via';
  * One line of what happened to an order and its bookings and gift cards.
  *
  * Exactly one source block is set: `comment` for an entry from the order's log and comment thread, `money` for a
- * `MONEY` entry. Blocks for other sources, such as approvals, join beside them.
+ * `MONEY` entry, `approval` for an `APPROVAL` entry. Blocks for other sources join beside them.
  */
 export type ActivityEntry = {
 	id: string;
@@ -27,7 +28,10 @@ export type ActivityEntry = {
 	 * The booking or gift card the entry is about. Null when it is about the order itself.
 	 */
 	about: ActivityAbout | null;
-	actor: ActivityActor;
+	/**
+	 * Who or what made the entry, or null when it isn't known, as for a comment posted through `POST /comments`.
+	 */
+	actor: ActivityActor | null;
 	/**
 	 * The sales channel the entry came through, or null when there isn't one.
 	 */
@@ -53,4 +57,9 @@ export type ActivityEntry = {
 	 * entry.
 	 */
 	money: ActivityMoney | null;
+	/**
+	 * Set for an `APPROVAL` entry; otherwise null. An approved refund also has its own `MONEY` entry, from when the
+	 * refund ran.
+	 */
+	approval: ActivityApproval | null;
 };
