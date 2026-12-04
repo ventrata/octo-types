@@ -5,5 +5,5 @@ import { activityActorSchema } from './ActivityActor';
 export const commentEditSchema = z.object({
 	body: z.string().nullable(),
 	utcEditedAt: z.string(),
-	actor: activityActorSchema,
+	actor: activityActorSchema.nullable(),
 });

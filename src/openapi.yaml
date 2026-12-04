@@ -854,6 +854,155 @@ paths:
                     errorMessage: either resellerReference, supplierReference, localDate or localDateStart/localDateEnd is required
       tags:
         - Bookings
+  /bookings/{bookingId}/activity:
+    get:
+      operationId: BookingActivity_ListBookingActivity
+      summary: List Booking Activity
+      description: |-
+        What happened to the booking: the entries of its order's activity whose `about` is the booking, with the same
+        `id`s, and not the order's own entries or those about its other bookings or gift cards. A contact change that the
+        order's activity merges into one entry without `about` appears here too, if the booking logged it. Works for a
+        booking in any status, canceled included, and needs no capability. The order, paging and `kinds` filter are those
+        of the order's activity. A malformed booking ID fails with `INVALID_UUID`, an unknown one with
+        `INVALID_BOOKING_UUID`.
+      parameters:
+        - $ref: "#/components/parameters/ListBookingActivityPathParams"
+        - $ref: "#/components/parameters/ListOrderActivityQueryParams.kinds"
+        - $ref: "#/components/parameters/ListOrderActivityQueryParams.limit"
+        - $ref: "#/components/parameters/ListOrderActivityQueryParams.page"
+        - $ref: "#/components/parameters/Octo.RequestHeaders.octoCapabilities"
+        - $ref: "#/components/parameters/Octo.RequestHeadersContent"
+      responses:
+        "200":
+          description: The request has succeeded.
+          headers:
+            Octo-Capabilities:
+              required: true
+              description: A list of the Capabilities (their IDs) initialized with your request.
+              schema:
+                type: string
+            Content-Language:
+              required: false
+              description: "This response header indicates the language of the content being returned in the response. The OCTO specification allows only one language to be returned per response. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  To obtain content in multiple languages, separate requests must be made for each desired language. This header is defined in the HTTP/1.1 specification (RFC 7231). For more information, see MDN Web Docs: Content-Language - HTTP | MDN. This response header is required when using Content capability."
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+            Available-Languages:
+              required: false
+              description: This response header is used to inform of the languages in which content is available, helping understand the language options without needing additional requests. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  Although not a standard HTTP header, it is commonly used in APIs to list available languages, such as en-US, fr-CA, es-ES, indicating that content can be requested in U.S. English, Canadian French, or Spanish. This response header is required when using Content capability.
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+            Octo-Next-Page:
+              required: false
+              description: The cursor for the next page, sent back as the page query parameter. Absent on the last page.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderActivity"
+              examples:
+                Booking activity:
+                  summary: Booking activity
+                  description: Booking activity
+                  value:
+                    activity:
+                      - id: b7c8d9e0-f1a2-4b3c-8d4e-5f6a7b8c9d0e
+                        utcCreatedAt: "2026-09-30T11:20:00Z"
+                        kind: APPROVAL
+                        summary: Refund requested
+                        about:
+                          type: BOOKING
+                          id: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+                          supplierReference: K7M2Q9XA
+                        actor:
+                          type: USER
+                          id: 3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f
+                          name: Leo Brennan
+                        channel:
+                          id: 9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b
+                          name: Backoffice
+                          tags: []
+                        via: PHONE
+                        source: DASHBOARD
+                        reason: Guest fell ill
+                        comment: null
+                        money: null
+                        approval:
+                          id: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f
+                          action: REFUND
+                          step: REQUESTED
+                          amount:
+                            amount: 1800
+                            currency: EUR
+                            currencyPrecision: 2
+                          refundTo:
+                            method: CARD
+                            card:
+                              brand: Visa
+                              last4: "8834"
+                          unitItemIds: null
+                          note: null
+                          decisionReason: null
+                          decidedVia: null
+                      - id: 6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8
+                        utcCreatedAt: "2026-09-29T09:41:00Z"
+                        kind: CHANGED
+                        summary: Rescheduled
+                        about:
+                          type: BOOKING
+                          id: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+                          supplierReference: K7M2Q9XA
+                        actor:
+                          type: USER
+                          id: 3c4d5e6f-7a8b-4c9d-8e0f-1a2b3c4d5e6f
+                          name: Leo Brennan
+                        channel:
+                          id: 9e8d7c6b-5a4f-4e3d-8c2b-1a0f9e8d7c6b
+                          name: Backoffice
+                          tags: []
+                        via: PHONE
+                        source: DASHBOARD
+                        reason: Guest asked to move to Friday
+                        comment:
+                          id: 6f1d2c3b-4a5e-4f60-8172-93a4b5c6d7e8
+                          type: SYSTEM
+                          action: reschedule_booking
+                          body: null
+                          updates:
+                            - key: travel_date
+                              title: Travel date
+                              valueWas: "2026-10-02"
+                              value: "2026-10-03"
+                          fields:
+                            - key: booking
+                              title: Booking
+                              value: K7M2Q9XA
+                          orderTotalChange:
+                            amount: 850
+                            currency: EUR
+                            currencyPrecision: 2
+                          note: null
+                          message: null
+                          attachments: []
+                          edits: []
+                          utcEditedAt: null
+                          editedBy: null
+                        money: null
+                        approval: null
+      tags:
+        - Bookings
   /bookings/{uuid}:
     get:
       operationId: Bookings_GetBooking
@@ -1698,6 +1847,7 @@ paths:
                       utcEditedAt: null
                       editedBy: null
                     money: null
+                    approval: null
       tags:
         - Comments
       requestBody:
@@ -1706,6 +1856,195 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/CreateCommentBody"
+  /comments/{id}:
+    delete:
+      operationId: Comments_DeleteComment
+      summary: Delete Comment
+      description: |-
+        Deletes a staff comment (`kind` `COMMENT` with `comment.type` `USER`), about the order or one of its bookings, on
+        an order in any status. The request needs no capability. Returns the deleted entry. The order's and the booking's
+        activity no longer list it, and the delete writes no entry of its own. A malformed ID fails with `INVALID_UUID`,
+        an unknown or already deleted one with `INVALID_COMMENT_ID`, and any other entry, such as a `SYSTEM` comment or a
+        money or approval entry, with `BAD_REQUEST`. Anyone can delete any staff comment, as the API doesn't identify the
+        staff member yet.
+      parameters:
+        - $ref: "#/components/parameters/DeleteCommentRequest.id"
+        - $ref: "#/components/parameters/Octo.RequestHeaders.octoCapabilities"
+        - $ref: "#/components/parameters/Octo.RequestHeadersContent"
+      responses:
+        "200":
+          description: The request has succeeded.
+          headers:
+            Octo-Capabilities:
+              required: true
+              description: A list of the Capabilities (their IDs) initialized with your request.
+              schema:
+                type: string
+            Content-Language:
+              required: false
+              description: "This response header indicates the language of the content being returned in the response. The OCTO specification allows only one language to be returned per response. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  To obtain content in multiple languages, separate requests must be made for each desired language. This header is defined in the HTTP/1.1 specification (RFC 7231). For more information, see MDN Web Docs: Content-Language - HTTP | MDN. This response header is required when using Content capability."
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+            Available-Languages:
+              required: false
+              description: This response header is used to inform of the languages in which content is available, helping understand the language options without needing additional requests. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  Although not a standard HTTP header, it is commonly used in APIs to list available languages, such as en-US, fr-CA, es-ES, indicating that content can be requested in U.S. English, Canadian French, or Spanish. This response header is required when using Content capability.
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityEntry"
+              examples:
+                Delete a comment:
+                  summary: Delete a comment
+                  description: Delete a comment
+                  value:
+                    id: 2d4f6a8c-0e1b-4c3d-8e5f-7a9b1c3d5e7f
+                    utcCreatedAt: "2026-09-30T08:15:00Z"
+                    kind: COMMENT
+                    summary: Comment
+                    about:
+                      type: BOOKING
+                      id: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+                      supplierReference: K7M2Q9XA
+                    actor: null
+                    channel:
+                      id: 5b7d9f1a-3c5e-4a7b-9d1f-2e4a6c8e0b2d
+                      name: Hub
+                      tags: []
+                    via: null
+                    source: OCTO
+                    reason: null
+                    comment:
+                      id: 2d4f6a8c-0e1b-4c3d-8e5f-7a9b1c3d5e7f
+                      type: USER
+                      action: user_comment
+                      body: Guest asked for a window seat.
+                      updates: []
+                      fields: []
+                      orderTotalChange: null
+                      note: null
+                      message: null
+                      attachments: []
+                      edits: []
+                      utcEditedAt: null
+                      editedBy: null
+                    money: null
+                    approval: null
+      tags:
+        - Comments
+    patch:
+      operationId: Comments_UpdateComment
+      summary: Update Comment
+      description: |-
+        Replaces the text of a staff comment (`kind` `COMMENT` with `comment.type` `USER`), about the order or one of its
+        bookings, on an order in any status. The request needs no capability. The earlier text is appended to
+        `comment.edits`, with the time and actor of that version: the last `utcEditedAt` and `editedBy`, or the entry's
+        `utcCreatedAt` and `actor` if it was never edited. `comment.utcEditedAt` becomes now and `comment.editedBy` null,
+        as the API doesn't identify the staff member yet. The entry's `utcCreatedAt` and its place in the activity don't
+        change, and the edit writes no entry of its own. The same text after trimming records no edit and returns the
+        entry as it is. Returns the updated entry. A malformed ID fails with `INVALID_UUID`, an unknown one with
+        `INVALID_COMMENT_ID`, and any other entry, such as a `SYSTEM` comment or a money or approval entry, with
+        `BAD_REQUEST`. Anyone can edit any staff comment.
+      parameters:
+        - $ref: "#/components/parameters/UpdateCommentRequest.id"
+        - $ref: "#/components/parameters/Octo.RequestHeaders.octoCapabilities"
+        - $ref: "#/components/parameters/Octo.RequestHeadersContent"
+      responses:
+        "200":
+          description: The request has succeeded.
+          headers:
+            Octo-Capabilities:
+              required: true
+              description: A list of the Capabilities (their IDs) initialized with your request.
+              schema:
+                type: string
+            Content-Language:
+              required: false
+              description: "This response header indicates the language of the content being returned in the response. The OCTO specification allows only one language to be returned per response. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  To obtain content in multiple languages, separate requests must be made for each desired language. This header is defined in the HTTP/1.1 specification (RFC 7231). For more information, see MDN Web Docs: Content-Language - HTTP | MDN. This response header is required when using Content capability."
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+            Available-Languages:
+              required: false
+              description: This response header is used to inform of the languages in which content is available, helping understand the language options without needing additional requests. This code must conform to the BCP 47 standard, following RFC 5646 and RFC 4647 specifications for language tags. Examples include en-US for American English, fr-FR for French (France), and es-ES for Spanish (Spain).  Although not a standard HTTP header, it is commonly used in APIs to list available languages, such as en-US, fr-CA, es-ES, indicating that content can be requested in U.S. English, Canadian French, or Spanish. This response header is required when using Content capability.
+              schema:
+                type: string
+                x-capability-data:
+                  capability: octo/content
+                  required: true
+              x-capability-data:
+                capability: octo/content
+                required: true
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityEntry"
+              examples:
+                Edit a comment:
+                  summary: Edit a comment
+                  description: Edit a comment
+                  value:
+                    id: 2d4f6a8c-0e1b-4c3d-8e5f-7a9b1c3d5e7f
+                    utcCreatedAt: "2026-09-30T08:15:00Z"
+                    kind: COMMENT
+                    summary: Comment
+                    about:
+                      type: BOOKING
+                      id: 0b8c7d6e-5f4a-4b3c-9d2e-1f0a9b8c7d6e
+                      supplierReference: K7M2Q9XA
+                    actor: null
+                    channel:
+                      id: 5b7d9f1a-3c5e-4a7b-9d1f-2e4a6c8e0b2d
+                      name: Hub
+                      tags: []
+                    via: null
+                    source: OCTO
+                    reason: null
+                    comment:
+                      id: 2d4f6a8c-0e1b-4c3d-8e5f-7a9b1c3d5e7f
+                      type: USER
+                      action: user_comment
+                      body: Guest asked for a window seat on the left.
+                      updates: []
+                      fields: []
+                      orderTotalChange: null
+                      note: null
+                      message: null
+                      attachments: []
+                      edits:
+                        - body: Guest asked for a window seat.
+                          utcEditedAt: "2026-09-30T08:15:00Z"
+                          actor: null
+                      utcEditedAt: "2026-09-30T09:40:00Z"
+                      editedBy: null
+                    money: null
+                    approval: null
+      tags:
+        - Comments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCommentBody"
   /customers:
     get:
       operationId: Customers_list
@@ -3930,6 +4269,16 @@ components:
       description: A list of the Capabilities (their IDs) initialized with your request. ventrata/getyourguide capability is required
       schema:
         type: string
+    DeleteCommentRequest.id:
+      name: id
+      in: path
+      required: true
+      description: |-
+        The `id` of the comment's activity entry. A malformed ID fails with `INVALID_UUID`, an unknown one with
+        `INVALID_COMMENT_ID`.
+      schema:
+        type: string
+        format: uuid
     DeleteIdentityRequest.id:
       name: id
       in: path
@@ -4122,6 +4471,14 @@ components:
       description: A list of the Capabilities (their IDs) initialized with your request. ventrata/getyourguide capability is required
       schema:
         type: string
+    ListBookingActivityPathParams:
+      name: bookingId
+      in: path
+      required: true
+      description: The booking's UUID. A malformed one fails with `INVALID_UUID`, an unknown one with `INVALID_BOOKING_UUID`.
+      schema:
+        type: string
+        format: uuid
     ListCustomersQueryParams.limit:
       name: limit
       in: query
@@ -4341,6 +4698,16 @@ components:
       schema:
         type: string
       explode: false
+    UpdateCommentRequest.id:
+      name: id
+      in: path
+      required: true
+      description: |-
+        The `id` of the comment's activity entry. A malformed ID fails with `INVALID_UUID`, an unknown one with
+        `INVALID_COMMENT_ID`.
+      schema:
+        type: string
+        format: uuid
   schemas:
     ActivityAbout:
       type: object
@@ -11369,11 +11736,17 @@ components:
         body:
           type: string
           nullable: true
+          description: The earlier text.
         utcEditedAt:
           type: string
           format: date-time
+          description: "When the earlier text was written: the comment's `utcCreatedAt` for its first text, the edit's time after that."
         actor:
-          $ref: "#/components/schemas/ActivityActor"
+          type: object
+          allOf:
+            - $ref: "#/components/schemas/ActivityActor"
+          nullable: true
+          description: Who wrote the earlier text, or null when it isn't known, as for a comment posted or edited through the API.
       description: An earlier text of an edited comment.
     CommentField:
       type: object
@@ -15566,6 +15939,30 @@ components:
         title:
           type: string
           nullable: true
+    ListBookingActivityRequest:
+      type: object
+      required:
+        - bookingId
+      properties:
+        bookingId:
+          type: string
+          format: uuid
+          description: The booking's UUID. A malformed one fails with `INVALID_UUID`, an unknown one with `INVALID_BOOKING_UUID`.
+        kinds:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityKind"
+          description: Only entries of these kinds. An unknown kind fails with `BAD_REQUEST`.
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: The most entries per response, from 1 to 100. Defaults to 100.
+        page:
+          type: string
+          description: |-
+            The cursor from the previous response's Octo-Next-Page header, sent with the same query. A cursor sent with other
+            `kinds` fails with `BAD_REQUEST`.
     ListCapabilitiesRequest:
       type: object
     ListCapabilitiesRequestHeaders:
@@ -24354,6 +24751,18 @@ components:
         - MILITARY
         - OTHER
       example: ADULT
+    UpdateCommentBody:
+      type: object
+      required:
+        - body
+      properties:
+        body:
+          type: string
+          description: The comment's new text. It is trimmed; a missing or blank one fails with `BAD_REQUEST`.
+          example: Guest asked for a window seat on the left.
+      description: The new text of a staff comment. Any other field fails with `BAD_REQUEST`.
+      example:
+        body: Guest asked for a window seat on the left.
     UpdateGiftBody:
       type: object
       properties:
