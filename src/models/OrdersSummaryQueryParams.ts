@@ -63,6 +63,15 @@ export type OrdersSummaryQueryParams = {
 	 *
 	 * `{ "bookings": { "any": { "booking_type": { "equals": "package" } } } }`
 	 *
+	 * A booking's `tour_time` is its departure's local time of day, as a zero-padded `HH:MM` or `HH:MM:SS` (with up to six
+	 * decimals), compared as a time, and takes the same operators as numbers. A time in another form, such as `9:00`,
+	 * fails with `BAD_REQUEST` and "Invalid TimeOfDay value". An untimed (all-day) or open-dated booking has no
+	 * `tour_time`: `equals`, `in` without `null` and the ordering operators never match it, `not_equals` and `not_in`
+	 * without `null` always do, and `is_null` with `true` finds it. Both ends of a window can share one object, and both
+	 * are inclusive. An order with any booking departing from 09:00 to 14:15:
+	 *
+	 * `{ "bookings": { "any": { "tour_time": { "greater_than_or_equal": "09:00", "less_than_or_equal": "14:15" } } } }`
+	 *
 	 * ID fields such as `product_id` take UUIDs. An unknown ID matches no orders, and so does `in` with an empty list. A
 	 * value that isn't a UUID fails with `BAD_REQUEST` and "Invalid UUID".
 	 *
